@@ -1,18 +1,20 @@
 import express from "express";
-import { animals } from "./data";
+import { getAllAnimals } from "./repository/animalRepository";
 import { filterByMohafazat, getOpenByUrgency } from "./services/animalService";
 
-const app = express(); // create the server
+const app = express();
 app.use(express.static("public"));
-app.get("/animals", (req, res) => {
+
+app.get("/animals", async (req, res) => {
   const mohafazat = req.query.mohafazat;
-  let result = getOpenByUrgency(animals); // always: open, urgent first
+  const all = await getAllAnimals();        // from the database now
+  let result = getOpenByUrgency(all);
 
   if (typeof mohafazat === "string" && mohafazat !== "") {
-    result = filterByMohafazat(result, mohafazat); // then by area
+    result = filterByMohafazat(result, mohafazat);
   }
 
   res.json(result);
 });
 
-app.listen(3000, () => console.log("Open http://localhost:3000/animals"));
+app.listen(3000, () => console.log("Open http://localhost:3000"));
